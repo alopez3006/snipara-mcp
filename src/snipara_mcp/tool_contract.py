@@ -4027,6 +4027,18 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                                                                            'confirm destructive '
                                                                            'pruning.'}},
                   'required': ['documents']}},
+ {'name': 'snipara_delete_document',
+  'description': 'Delete one document from the current project by path. Also removes the '
+                 "document's chunks and vectors, and (on plans with trash retention) writes a "
+                 "soft-delete tombstone. Scoped by the caller's API key, so an snp-client-* key "
+                 'only deletes from its own client project. Prefer this over '
+                 'snipara_sync_documents(delete_missing=true) when you only need to remove a '
+                 'single file.',
+  'inputSchema': {'type': 'object',
+                  'properties': {'path': {'type': 'string',
+                                          'description': 'Repository-relative document path to '
+                                                         "delete (e.g., 'docs/api.md')"}},
+                  'required': ['path']}},
  {'name': 'snipara_document_tombstones',
   'description': 'List project-scoped tombstones for deleted or pruned documents. Use this to '
                  'inspect soft-deleted context, understand what was removed, and review expiration '
@@ -5057,6 +5069,7 @@ MCP_TOOL_NAMES = ['snipara_collaboration_status',
  'snipara_tenant_profile_get',
  'snipara_upload_document',
  'snipara_sync_documents',
+ 'snipara_delete_document',
  'snipara_document_tombstones',
  'snipara_svg_bundle_ingest',
  'snipara_request_access',

@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.0.1
+
+- Add `snipara_delete_document` to the tool contract. The hosted server has offered it since 2026-11-27: it deletes one document by path, with its chunks and vectors, and only from the project of the caller's key. The package did not list it, so stdio clients could not call it.
+
 ## 5.0.0
 
 - Move to version 2 of the MCP Python SDK (`mcp>=2.3.0,<3`). The stdio server answers MCP 2026-07-28 clients as well as the handshake versions up to 2025-11-25. An environment that also needs `mcp<2` keeps 4.0.4.
