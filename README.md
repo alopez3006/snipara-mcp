@@ -28,7 +28,7 @@ directly, prefer the hosted endpoint and skip the local process.
 Resolve the project endpoint from your authorized setup. Supply credentials
 through the client's supported environment or secret mechanism, and check a
 source citation after connecting. Installing the connector does not select a
-project, upload documents or install Companion, Orchestrator or Sandbox.
+project, upload documents or install Companion or Sandbox.
 
 ## What Is Snipara?
 
@@ -71,17 +71,17 @@ starting cold every session.
 | Plan risky code changes                   | `snipara_code_symbol_card`, `snipara_code_impact` within plan capacity                  |
 
 Public MCP clients must use the `snipara_*` names. The `rlm_*` compatibility
-aliases were removed from the distributed contract on 2026-08-16 and remain
-only as internal handler identifiers. This contract cleanup is staged for the
-next package release; clients using legacy names must migrate before upgrading.
+aliases are not advertised in the distributed contract; `rlm_*` names remain
+internal handler identifiers and compatibility inputs. Clients should migrate
+to the public names.
 
 The stdio server advertises the same compact default agent contract as the
 hosted MCP endpoint. Set `SNIPARA_TOOL_PROFILE=full` only for clients that need
 direct discovery of every specialist compatibility tool; hidden tools remain
 callable by explicit name and discoverable through `snipara_help`.
 
-The default discovery surface contains 13 coherent tools:
-`snipara_context_query`, `snipara_ask`, `snipara_search`, `snipara_read`,
+The default discovery surface contains 12 tools:
+`snipara_context_query`, `snipara_search`, `snipara_read`,
 `snipara_stats`, `snipara_help`, `snipara_get_chunk`, `snipara_recall`,
 `snipara_remember_if_novel`, `snipara_end_of_task_commit`,
 `snipara_inbox_review_queue`, `snipara_inbox_review_plan`, and
@@ -372,6 +372,10 @@ audit, and boring to operate. The heavy lifting stays in Snipara's hosted
 context and memory engine.
 
 ## Development
+
+Run repository checks through a reviewed Snipara Sandbox validation request;
+see [validation preparation](../../../docs/guides/sandbox-validation-preparation/README.md).
+The development commands are:
 
 ```bash
 pip install -e ".[dev]"
