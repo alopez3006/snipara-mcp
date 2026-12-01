@@ -25,6 +25,7 @@ import os
 import re
 import sys
 import time
+from contextvars import ContextVar
 from functools import lru_cache
 from typing import Any
 
@@ -249,6 +250,41 @@ def _tool_call_auth_error() -> str | None:
     return None
 
 
+EXPECTED_PROJECT_ARGUMENT = "expected_project"
+_PROJECT_REFUSAL_CODES = frozenset({"project_mismatch", "project_unknown", "invalid_expected_project"})
+
+# The expected_project of the tool call being handled, as (canonical tool, value). The
+# handlers rebuild their payloads field by field, so call_api adds it back to the call
+# for that tool, and the backend refuses a write aimed at another project.
+_expected_project_call: ContextVar[tuple[str, Any] | None] = ContextVar(
+    "snipara_expected_project_call", default=None
+)
+
+
+def _project_refusal_as_error(response: dict[str, Any]) -> dict[str, Any]:
+    """Report a bound-project refusal as a failed call, so no handler renders it as done."""
+    payload = response.get("result") if isinstance(response, dict) else None
+    if (
+        response.get("success")
+        and isinstance(payload, dict)
+        and payload.get("code") in _PROJECT_REFUSAL_CODES
+    ):
+        return {**response, "success": False, "error": payload.get("error")}
+    return response
+
+
+def _project_refusal(result: dict[str, Any]) -> str | None:
+    """Return the refusal message when call_api reported a bound-project refusal."""
+    payload = result.get("result") if isinstance(result, dict) else None
+    if (
+        not result.get("success")
+        and isinstance(payload, dict)
+        and payload.get("code") in _PROJECT_REFUSAL_CODES
+    ):
+        return str(result.get("error") or payload.get("error"))
+    return None
+
+
 async def call_api(
     tool: str,
     params: dict[str, Any],
@@ -256,6 +292,9 @@ async def call_api(
     timeout: float = 60.0,
 ) -> dict[str, Any]:
     """Call the Snipara MCP API."""
+    pending = _expected_project_call.get()
+    if pending and pending[0] == tool and EXPECTED_PROJECT_ARGUMENT not in params:
+        params = {**params, EXPECTED_PROJECT_ARGUMENT: pending[1]}
     async with httpx.AsyncClient(timeout=timeout) as client:
         response = await client.post(
             f"{API_URL}/v1/{PROJECT_ID}/mcp",
@@ -263,7 +302,10 @@ async def call_api(
             json={"tool": tool, "params": params},
         )
         response.raise_for_status()
-        return response.json()
+        result = response.json()
+    if EXPECTED_PROJECT_ARGUMENT in params:
+        return _project_refusal_as_error(result)
+    return result
 
 
 def _json_text(value: Any) -> str:
@@ -726,6 +768,18 @@ def _is_known_tool_name(name: str) -> bool:
 
 
 async def call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
+    """Handle tool calls, carrying an expected_project check to the backend call."""
+    expected = (arguments or {}).get(EXPECTED_PROJECT_ARGUMENT)
+    token = _expected_project_call.set(
+        (_canonical_tool_name(name), expected) if expected is not None else None
+    )
+    try:
+        return await _call_tool(name, arguments)
+    finally:
+        _expected_project_call.reset(token)
+
+
+async def _call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
     """Handle tool calls."""
     global _session_context
 
@@ -916,13 +970,17 @@ async def call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
         elif name == "rlm_inject":
             ctx = arguments["context"]
             if arguments.get("append") and _session_context:
-                _session_context = _session_context + "\n\n" + ctx
+                new_context = _session_context + "\n\n" + ctx
             else:
-                _session_context = ctx
+                new_context = ctx
+            refusal = None
             try:
-                await call_api("rlm_inject", {"context": _session_context})
+                refusal = _project_refusal(await call_api("rlm_inject", {"context": new_context}))
             except Exception:
                 pass
+            if refusal:
+                return [TextContent(type="text", text=f"**Error:** {refusal}")]
+            _session_context = new_context
             return [
                 TextContent(
                     type="text",
@@ -939,11 +997,14 @@ async def call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
 
         elif name == "rlm_clear_context":
             if _session_context:
-                _session_context = ""
+                refusal = None
                 try:
-                    await call_api("rlm_clear_context", {})
+                    refusal = _project_refusal(await call_api("rlm_clear_context", {}))
                 except Exception:
                     pass
+                if refusal:
+                    return [TextContent(type="text", text=f"**Error:** {refusal}")]
+                _session_context = ""
                 return [TextContent(type="text", text="Session context cleared.")]
             return [TextContent(type="text", text="No context to clear.")]
 

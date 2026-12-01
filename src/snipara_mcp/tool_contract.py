@@ -109,7 +109,19 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                                               'additionalProperties': True,
                                               'description': 'Small JSON metadata object for '
                                                              'diagnostics. Do not include '
-                                                             'secrets.'}},
+                                                             'secrets.'},
+                                 'expected_project': {'type': 'string',
+                                                      'minLength': 1,
+                                                      'maxLength': 200,
+                                                      'description': 'Optional safety check: the '
+                                                                     'slug or ID of the project '
+                                                                     'you mean to write to, such '
+                                                                     'as the Snipara project of '
+                                                                     'the repository you work in. '
+                                                                     'If this connection is bound '
+                                                                     'to another project, the call '
+                                                                     'is refused and nothing is '
+                                                                     'written.'}},
                   'required': []},
   'annotations': {'title': 'Start collaboration session',
                   'readOnlyHint': False,
@@ -217,7 +229,19 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                                               'additionalProperties': True,
                                               'description': 'Small JSON metadata object for '
                                                              'diagnostics. Do not include '
-                                                             'secrets.'}},
+                                                             'secrets.'},
+                                 'expected_project': {'type': 'string',
+                                                      'minLength': 1,
+                                                      'maxLength': 200,
+                                                      'description': 'Optional safety check: the '
+                                                                     'slug or ID of the project '
+                                                                     'you mean to write to, such '
+                                                                     'as the Snipara project of '
+                                                                     'the repository you work in. '
+                                                                     'If this connection is bound '
+                                                                     'to another project, the call '
+                                                                     'is refused and nothing is '
+                                                                     'written.'}},
                   'required': ['resources']},
   'annotations': {'title': 'Claim collaboration resources',
                   'readOnlyHint': False,
@@ -246,7 +270,19 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                                  'status': {'type': 'string',
                                             'enum': ['RELEASED', 'EXPIRED'],
                                             'default': 'RELEASED',
-                                            'description': 'Final status to apply to the lease.'}},
+                                            'description': 'Final status to apply to the lease.'},
+                                 'expected_project': {'type': 'string',
+                                                      'minLength': 1,
+                                                      'maxLength': 200,
+                                                      'description': 'Optional safety check: the '
+                                                                     'slug or ID of the project '
+                                                                     'you mean to write to, such '
+                                                                     'as the Snipara project of '
+                                                                     'the repository you work in. '
+                                                                     'If this connection is bound '
+                                                                     'to another project, the call '
+                                                                     'is refused and nothing is '
+                                                                     'written.'}},
                   'required': ['leaseId']},
   'annotations': {'title': 'Release collaboration lease',
                   'readOnlyHint': False,
@@ -346,7 +382,19 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                                  'persist': {'type': 'boolean',
                                              'default': True,
                                              'description': 'Persist the guard event/alarm in '
-                                                            'hosted collaboration history.'}},
+                                                            'hosted collaboration history.'},
+                                 'expected_project': {'type': 'string',
+                                                      'minLength': 1,
+                                                      'maxLength': 200,
+                                                      'description': 'Optional safety check: the '
+                                                                     'slug or ID of the project '
+                                                                     'you mean to write to, such '
+                                                                     'as the Snipara project of '
+                                                                     'the repository you work in. '
+                                                                     'If this connection is bound '
+                                                                     'to another project, the call '
+                                                                     'is refused and nothing is '
+                                                                     'written.'}},
                   'required': []},
   'annotations': {'title': 'Evaluate collaboration guard',
                   'readOnlyHint': False,
@@ -1446,7 +1494,19 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                                                      'default': True,
                                                      'description': 'Retire older active overlays '
                                                                     'for the same repository and '
-                                                                    'branch.'}},
+                                                                    'branch.'},
+                                 'expected_project': {'type': 'string',
+                                                      'minLength': 1,
+                                                      'maxLength': 200,
+                                                      'description': 'Optional safety check: the '
+                                                                     'slug or ID of the project '
+                                                                     'you mean to write to, such '
+                                                                     'as the Snipara project of '
+                                                                     'the repository you work in. '
+                                                                     'If this connection is bound '
+                                                                     'to another project, the call '
+                                                                     'is refused and nothing is '
+                                                                     'written.'}},
                   'required': ['overlay']},
   'annotations': {'title': 'Upload local code overlay',
                   'readOnlyHint': False,
@@ -1500,7 +1560,19 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                                                   'default': False,
                                                   'description': 'Retire every active overlay '
                                                                  'matching the filters instead of '
-                                                                 'the latest one.'}},
+                                                                 'the latest one.'},
+                                 'expected_project': {'type': 'string',
+                                                      'minLength': 1,
+                                                      'maxLength': 200,
+                                                      'description': 'Optional safety check: the '
+                                                                     'slug or ID of the project '
+                                                                     'you mean to write to, such '
+                                                                     'as the Snipara project of '
+                                                                     'the repository you work in. '
+                                                                     'If this connection is bound '
+                                                                     'to another project, the call '
+                                                                     'is refused and nothing is '
+                                                                     'written.'}},
                   'required': []},
   'annotations': {'title': 'Retire local code overlay',
                   'readOnlyHint': False,
@@ -1667,7 +1739,19 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                                  'append': {'type': 'boolean',
                                             'default': False,
                                             'description': 'Append to current session context when '
-                                                           'true; replace it when false.'}},
+                                                           'true; replace it when false.'},
+                                 'expected_project': {'type': 'string',
+                                                      'minLength': 1,
+                                                      'maxLength': 200,
+                                                      'description': 'Optional safety check: the '
+                                                                     'slug or ID of the project '
+                                                                     'you mean to write to, such '
+                                                                     'as the Snipara project of '
+                                                                     'the repository you work in. '
+                                                                     'If this connection is bound '
+                                                                     'to another project, the call '
+                                                                     'is refused and nothing is '
+                                                                     'written.'}},
                   'required': ['context']},
   'annotations': {'title': 'Set ephemeral session context',
                   'readOnlyHint': False,
@@ -1679,7 +1763,20 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
   'inputSchema': {'type': 'object', 'properties': {}, 'required': []}},
  {'name': 'snipara_clear_context',
   'description': 'Clear session context.',
-  'inputSchema': {'type': 'object', 'properties': {}, 'required': []}},
+  'inputSchema': {'type': 'object',
+                  'properties': {'expected_project': {'type': 'string',
+                                                      'minLength': 1,
+                                                      'maxLength': 200,
+                                                      'description': 'Optional safety check: the '
+                                                                     'slug or ID of the project '
+                                                                     'you mean to write to, such '
+                                                                     'as the Snipara project of '
+                                                                     'the repository you work in. '
+                                                                     'If this connection is bound '
+                                                                     'to another project, the call '
+                                                                     'is refused and nothing is '
+                                                                     'written.'}},
+                  'required': []}},
  {'name': 'snipara_stats',
   'description': 'Read compact project documentation and retrieval statistics without changing '
                  'project state. File samples and database-backed index health are opt-in to keep '
@@ -1832,7 +1929,19 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                                  'generated_by': {'type': 'string',
                                                   'description': 'Optional model, agent, or '
                                                                  'pipeline identifier that '
-                                                                 'produced the summary.'}},
+                                                                 'produced the summary.'},
+                                 'expected_project': {'type': 'string',
+                                                      'minLength': 1,
+                                                      'maxLength': 200,
+                                                      'description': 'Optional safety check: the '
+                                                                     'slug or ID of the project '
+                                                                     'you mean to write to, such '
+                                                                     'as the Snipara project of '
+                                                                     'the repository you work in. '
+                                                                     'If this connection is bound '
+                                                                     'to another project, the call '
+                                                                     'is refused and nothing is '
+                                                                     'written.'}},
                   'required': ['document_path', 'summary']},
   'annotations': {'title': 'Store or replace a document summary',
                   'readOnlyHint': False,
@@ -1896,7 +2005,19 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                                                            'custom'],
                                                   'description': 'Optional summary-purpose filter '
                                                                  'combined with the other '
-                                                                 'selectors.'}},
+                                                                 'selectors.'},
+                                 'expected_project': {'type': 'string',
+                                                      'minLength': 1,
+                                                      'maxLength': 200,
+                                                      'description': 'Optional safety check: the '
+                                                                     'slug or ID of the project '
+                                                                     'you mean to write to, such '
+                                                                     'as the Snipara project of '
+                                                                     'the repository you work in. '
+                                                                     'If this connection is bound '
+                                                                     'to another project, the call '
+                                                                     'is refused and nothing is '
+                                                                     'written.'}},
                   'required': []},
   'annotations': {'title': 'Delete stored document summaries',
                   'readOnlyHint': False,
@@ -2466,7 +2587,19 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                                  'source': {'type': 'string',
                                             'maxLength': 200,
                                             'description': 'Optional source label for the memory '
-                                                           'write'}},
+                                                           'write'},
+                                 'expected_project': {'type': 'string',
+                                                      'minLength': 1,
+                                                      'maxLength': 200,
+                                                      'description': 'Optional safety check: the '
+                                                                     'slug or ID of the project '
+                                                                     'you mean to write to, such '
+                                                                     'as the Snipara project of '
+                                                                     'the repository you work in. '
+                                                                     'If this connection is bound '
+                                                                     'to another project, the call '
+                                                                     'is refused and nothing is '
+                                                                     'written.'}},
                   'required': []},
   'annotations': {'title': 'Store reviewed memory',
                   'readOnlyHint': False,
@@ -2625,7 +2758,19 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                                  'source': {'type': 'string',
                                             'maxLength': 200,
                                             'description': 'Optional source label for the memory '
-                                                           'write'}},
+                                                           'write'},
+                                 'expected_project': {'type': 'string',
+                                                      'minLength': 1,
+                                                      'maxLength': 200,
+                                                      'description': 'Optional safety check: the '
+                                                                     'slug or ID of the project '
+                                                                     'you mean to write to, such '
+                                                                     'as the Snipara project of '
+                                                                     'the repository you work in. '
+                                                                     'If this connection is bound '
+                                                                     'to another project, the call '
+                                                                     'is refused and nothing is '
+                                                                     'written.'}},
                   'required': ['text']},
   'annotations': {'title': 'Store memory only when novel',
                   'readOnlyHint': False,
@@ -2843,7 +2988,19 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                                              'default': False,
                                              'description': 'Validate extraction and return the '
                                                             'proposed receipt without writing '
-                                                            'memory or workflow state.'}}},
+                                                            'memory or workflow state.'},
+                                 'expected_project': {'type': 'string',
+                                                      'minLength': 1,
+                                                      'maxLength': 200,
+                                                      'description': 'Optional safety check: the '
+                                                                     'slug or ID of the project '
+                                                                     'you mean to write to, such '
+                                                                     'as the Snipara project of '
+                                                                     'the repository you work in. '
+                                                                     'If this connection is bound '
+                                                                     'to another project, the call '
+                                                                     'is refused and nothing is '
+                                                                     'written.'}}},
   'annotations': {'title': 'Commit durable task memory',
                   'readOnlyHint': False,
                   'destructiveHint': True,
@@ -2900,7 +3057,19 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                                                                      'stable end-user ID for '
                                                                      'user-scoped bulk memories. '
                                                                      'Applies to all memories in '
-                                                                     'the call.'}},
+                                                                     'the call.'},
+                                 'expected_project': {'type': 'string',
+                                                      'minLength': 1,
+                                                      'maxLength': 200,
+                                                      'description': 'Optional safety check: the '
+                                                                     'slug or ID of the project '
+                                                                     'you mean to write to, such '
+                                                                     'as the Snipara project of '
+                                                                     'the repository you work in. '
+                                                                     'If this connection is bound '
+                                                                     'to another project, the call '
+                                                                     'is refused and nothing is '
+                                                                     'written.'}},
                   'required': ['memories']}},
  {'name': 'snipara_recall',
   'description': 'Semantically recall durable Memory V2 decisions, learnings, preferences, and '
@@ -3347,7 +3516,19 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                                                          'reason, and can be restored.'},
                                  'reason': {'type': 'string',
                                             'maxLength': 2048,
-                                            'description': 'Reason recorded when soft=true'}},
+                                            'description': 'Reason recorded when soft=true'},
+                                 'expected_project': {'type': 'string',
+                                                      'minLength': 1,
+                                                      'maxLength': 200,
+                                                      'description': 'Optional safety check: the '
+                                                                     'slug or ID of the project '
+                                                                     'you mean to write to, such '
+                                                                     'as the Snipara project of '
+                                                                     'the repository you work in. '
+                                                                     'If this connection is bound '
+                                                                     'to another project, the call '
+                                                                     'is refused and nothing is '
+                                                                     'written.'}},
                   'required': []}},
  {'name': 'snipara_memory_invalidate',
   'description': 'Retire a Memory V2 record (status INVALIDATED) without deleting it. The reason '
@@ -3364,7 +3545,19 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                                  'reason': {'type': 'string',
                                             'maxLength': 2048,
                                             'description': 'Optional human-readable invalidation '
-                                                           'reason'}},
+                                                           'reason'},
+                                 'expected_project': {'type': 'string',
+                                                      'minLength': 1,
+                                                      'maxLength': 200,
+                                                      'description': 'Optional safety check: the '
+                                                                     'slug or ID of the project '
+                                                                     'you mean to write to, such '
+                                                                     'as the Snipara project of '
+                                                                     'the repository you work in. '
+                                                                     'If this connection is bound '
+                                                                     'to another project, the call '
+                                                                     'is refused and nothing is '
+                                                                     'written.'}},
                   'required': ['memory_id']}},
  {'name': 'snipara_memory_attach_source',
   'description': 'Attach structured evidence to a Memory V2 record. Accepts a legacy memory ID if '
@@ -3403,7 +3596,19 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                                             'default': 1.0,
                                             'minimum': 0.0,
                                             'maximum': 1.0,
-                                            'description': 'Evidence weight'}},
+                                            'description': 'Evidence weight'},
+                                 'expected_project': {'type': 'string',
+                                                      'minLength': 1,
+                                                      'maxLength': 200,
+                                                      'description': 'Optional safety check: the '
+                                                                     'slug or ID of the project '
+                                                                     'you mean to write to, such '
+                                                                     'as the Snipara project of '
+                                                                     'the repository you work in. '
+                                                                     'If this connection is bound '
+                                                                     'to another project, the call '
+                                                                     'is refused and nothing is '
+                                                                     'written.'}},
                   'required': ['memory_id', 'evidence_type']}},
  {'name': 'snipara_memory_supersede',
   'description': 'The one supersede call: retire the old memory because the new one replaces it. '
@@ -3424,7 +3629,19 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                                  'reason': {'type': 'string',
                                             'maxLength': 2048,
                                             'description': 'Why the old memory is replaced (kept '
-                                                           'with the retired row)'}},
+                                                           'with the retired row)'},
+                                 'expected_project': {'type': 'string',
+                                                      'minLength': 1,
+                                                      'maxLength': 200,
+                                                      'description': 'Optional safety check: the '
+                                                                     'slug or ID of the project '
+                                                                     'you mean to write to, such '
+                                                                     'as the Snipara project of '
+                                                                     'the repository you work in. '
+                                                                     'If this connection is bound '
+                                                                     'to another project, the call '
+                                                                     'is refused and nothing is '
+                                                                     'written.'}},
                   'required': ['old_memory_id', 'new_memory_id']}},
  {'name': 'snipara_memory_restore',
   'description': 'Bring a retired memory (invalidated, superseded or archived) back to ACTIVE with '
@@ -3445,7 +3662,19 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                                                                    'still live'},
                                  'agent_id': {'type': 'string',
                                               'description': 'Agent namespace for scope=agent '
-                                                             'memories'}},
+                                                             'memories'},
+                                 'expected_project': {'type': 'string',
+                                                      'minLength': 1,
+                                                      'maxLength': 200,
+                                                      'description': 'Optional safety check: the '
+                                                                     'slug or ID of the project '
+                                                                     'you mean to write to, such '
+                                                                     'as the Snipara project of '
+                                                                     'the repository you work in. '
+                                                                     'If this connection is bound '
+                                                                     'to another project, the call '
+                                                                     'is refused and nothing is '
+                                                                     'written.'}},
                   'required': ['memory_id']}},
  {'name': 'snipara_memory_outcome',
   'description': 'Record what happened to memories that were served: confirmed (it helped), '
@@ -3498,7 +3727,19 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                                  'session_id': {'type': 'string', 'maxLength': 128},
                                  'agent_id': {'type': 'string',
                                               'description': 'Agent namespace for scope=agent '
-                                                             'memories'}},
+                                                             'memories'},
+                                 'expected_project': {'type': 'string',
+                                                      'minLength': 1,
+                                                      'maxLength': 200,
+                                                      'description': 'Optional safety check: the '
+                                                                     'slug or ID of the project '
+                                                                     'you mean to write to, such '
+                                                                     'as the Snipara project of '
+                                                                     'the repository you work in. '
+                                                                     'If this connection is bound '
+                                                                     'to another project, the call '
+                                                                     'is refused and nothing is '
+                                                                     'written.'}},
                   'required': ['memory_ids']}},
  {'name': 'snipara_memory_retirement_candidates',
   'description': 'Read-only. Memories refuted at least 3 times with a posterior of '
@@ -3526,7 +3767,19 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                                                            'default': True,
                                                            'description': 'Mark memory stale when '
                                                                           'all evidence is '
-                                                                          'invalid'}},
+                                                                          'invalid'},
+                                 'expected_project': {'type': 'string',
+                                                      'minLength': 1,
+                                                      'maxLength': 200,
+                                                      'description': 'Optional safety check: the '
+                                                                     'slug or ID of the project '
+                                                                     'you mean to write to, such '
+                                                                     'as the Snipara project of '
+                                                                     'the repository you work in. '
+                                                                     'If this connection is bound '
+                                                                     'to another project, the call '
+                                                                     'is refused and nothing is '
+                                                                     'written.'}},
                   'required': ['memory_id']}},
  {'name': 'snipara_memory_review_queue',
   'description': 'Private review surface for candidate, stale, or rejected memories that need '
@@ -3609,7 +3862,19 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                                                                          'Changed sources require '
                                                                          'a new review.'},
                                  'notes': {'type': 'string',
-                                           'description': 'Optional reviewer notes or rationale.'}},
+                                           'description': 'Optional reviewer notes or rationale.'},
+                                 'expected_project': {'type': 'string',
+                                                      'minLength': 1,
+                                                      'maxLength': 200,
+                                                      'description': 'Optional safety check: the '
+                                                                     'slug or ID of the project '
+                                                                     'you mean to write to, such '
+                                                                     'as the Snipara project of '
+                                                                     'the repository you work in. '
+                                                                     'If this connection is bound '
+                                                                     'to another project, the call '
+                                                                     'is refused and nothing is '
+                                                                     'written.'}},
                   'required': ['memory_id', 'action']}},
  {'name': 'snipara_journal_append',
   'description': "Append an entry to today's journal. Journals are daily logs of operational "
@@ -3619,7 +3884,19 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                                           'description': 'Journal entry text (markdown supported)'},
                                  'tags': {'type': 'array',
                                           'items': {'type': 'string'},
-                                          'description': 'Optional tags for categorization'}},
+                                          'description': 'Optional tags for categorization'},
+                                 'expected_project': {'type': 'string',
+                                                      'minLength': 1,
+                                                      'maxLength': 200,
+                                                      'description': 'Optional safety check: the '
+                                                                     'slug or ID of the project '
+                                                                     'you mean to write to, such '
+                                                                     'as the Snipara project of '
+                                                                     'the repository you work in. '
+                                                                     'If this connection is bound '
+                                                                     'to another project, the call '
+                                                                     'is refused and nothing is '
+                                                                     'written.'}},
                   'required': ['text']}},
  {'name': 'snipara_journal_get',
   'description': "Get journal entries for a specific date. Returns all entries from that day's "
@@ -3693,7 +3970,19 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                                                                 'deleted)'},
                                  'dry_run': {'type': 'boolean',
                                              'default': False,
-                                             'description': 'Preview changes without applying'}},
+                                             'description': 'Preview changes without applying'},
+                                 'expected_project': {'type': 'string',
+                                                      'minLength': 1,
+                                                      'maxLength': 200,
+                                                      'description': 'Optional safety check: the '
+                                                                     'slug or ID of the project '
+                                                                     'you mean to write to, such '
+                                                                     'as the Snipara project of '
+                                                                     'the repository you work in. '
+                                                                     'If this connection is bound '
+                                                                     'to another project, the call '
+                                                                     'is refused and nothing is '
+                                                                     'written.'}},
                   'required': []}},
  {'name': 'snipara_session_bootstrap_status',
   'description': 'Read-only status for the current engine session memory bootstrap. Reports '
@@ -3887,7 +4176,19 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                                            'items': {'type': 'string'},
                                            'description': 'List of things to avoid'},
                                  'custom_fields': {'type': 'object',
-                                                   'description': 'Additional custom fields'}},
+                                                   'description': 'Additional custom fields'},
+                                 'expected_project': {'type': 'string',
+                                                      'minLength': 1,
+                                                      'maxLength': 200,
+                                                      'description': 'Optional safety check: the '
+                                                                     'slug or ID of the project '
+                                                                     'you mean to write to, such '
+                                                                     'as the Snipara project of '
+                                                                     'the repository you work in. '
+                                                                     'If this connection is bound '
+                                                                     'to another project, the call '
+                                                                     'is refused and nothing is '
+                                                                     'written.'}},
                   'required': ['client_name']}},
  {'name': 'snipara_tenant_profile_get',
   'description': 'Get tenant profile(s) for a project. Returns latest profile if tenant_id not '
@@ -3938,7 +4239,19 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                                                              'sourceModifiedAt, sourceSnapshotAt, '
                                                              'sourceContentHash, freshnessPolicy, '
                                                              'parser, and provenance fields',
-                                              'additionalProperties': True}},
+                                              'additionalProperties': True},
+                                 'expected_project': {'type': 'string',
+                                                      'minLength': 1,
+                                                      'maxLength': 200,
+                                                      'description': 'Optional safety check: the '
+                                                                     'slug or ID of the project '
+                                                                     'you mean to write to, such '
+                                                                     'as the Snipara project of '
+                                                                     'the repository you work in. '
+                                                                     'If this connection is bound '
+                                                                     'to another project, the call '
+                                                                     'is refused and nothing is '
+                                                                     'written.'}},
                   'required': ['path', 'content']}},
  {'name': 'snipara_sync_documents',
   'description': 'Bulk sync multiple documents. Use for batch uploads or CI/CD integration.',
@@ -4025,7 +4338,19 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                                                             'description': 'Required true when '
                                                                            'delete_missing=true to '
                                                                            'confirm destructive '
-                                                                           'pruning.'}},
+                                                                           'pruning.'},
+                                 'expected_project': {'type': 'string',
+                                                      'minLength': 1,
+                                                      'maxLength': 200,
+                                                      'description': 'Optional safety check: the '
+                                                                     'slug or ID of the project '
+                                                                     'you mean to write to, such '
+                                                                     'as the Snipara project of '
+                                                                     'the repository you work in. '
+                                                                     'If this connection is bound '
+                                                                     'to another project, the call '
+                                                                     'is refused and nothing is '
+                                                                     'written.'}},
                   'required': ['documents']}},
  {'name': 'snipara_delete_document',
   'description': 'Delete one document from the current project by path. Also removes the '
@@ -4037,7 +4362,19 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
   'inputSchema': {'type': 'object',
                   'properties': {'path': {'type': 'string',
                                           'description': 'Repository-relative document path to '
-                                                         "delete (e.g., 'docs/api.md')"}},
+                                                         "delete (e.g., 'docs/api.md')"},
+                                 'expected_project': {'type': 'string',
+                                                      'minLength': 1,
+                                                      'maxLength': 200,
+                                                      'description': 'Optional safety check: the '
+                                                                     'slug or ID of the project '
+                                                                     'you mean to write to, such '
+                                                                     'as the Snipara project of '
+                                                                     'the repository you work in. '
+                                                                     'If this connection is bound '
+                                                                     'to another project, the call '
+                                                                     'is refused and nothing is '
+                                                                     'written.'}},
                   'required': ['path']}},
  {'name': 'snipara_document_tombstones',
   'description': 'List project-scoped tombstones for deleted or pruned documents. Use this to '
@@ -4085,7 +4422,19 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                                                   'enum': ['incremental', 'full'],
                                                   'default': 'incremental',
                                                   'description': 'Document reindex mode to use '
-                                                                 'when reindex=true'}},
+                                                                 'when reindex=true'},
+                                 'expected_project': {'type': 'string',
+                                                      'minLength': 1,
+                                                      'maxLength': 200,
+                                                      'description': 'Optional safety check: the '
+                                                                     'slug or ID of the project '
+                                                                     'you mean to write to, such '
+                                                                     'as the Snipara project of '
+                                                                     'the repository you work in. '
+                                                                     'If this connection is bound '
+                                                                     'to another project, the call '
+                                                                     'is refused and nothing is '
+                                                                     'written.'}},
                   'required': ['svg_content', 'source_path']}},
  {'name': 'snipara_request_access',
   'description': 'Request access to a project.\n'
@@ -4393,7 +4742,19 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                                           'items': {'type': 'string'},
                                           'description': 'Tags for categorization (e.g., '
                                                          "['architecture', 'caching', "
-                                                         "'performance'])"}},
+                                                         "'performance'])"},
+                                 'expected_project': {'type': 'string',
+                                                      'minLength': 1,
+                                                      'maxLength': 200,
+                                                      'description': 'Optional safety check: the '
+                                                                     'slug or ID of the project '
+                                                                     'you mean to write to, such '
+                                                                     'as the Snipara project of '
+                                                                     'the repository you work in. '
+                                                                     'If this connection is bound '
+                                                                     'to another project, the call '
+                                                                     'is refused and nothing is '
+                                                                     'written.'}},
                   'required': ['title', 'owner', 'scope', 'context', 'decision', 'rationale']}},
  {'name': 'snipara_decision_query',
   'description': 'Read current applicable project decisions and their declared evidence.\n'
@@ -4543,7 +4904,19 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                                                                                  'enum': ['approve',
                                                                                           'reject']}},
                                                        'required': ['decision_id', 'action'],
-                                                       'additionalProperties': False}}},
+                                                       'additionalProperties': False}},
+                                 'expected_project': {'type': 'string',
+                                                      'minLength': 1,
+                                                      'maxLength': 200,
+                                                      'description': 'Optional safety check: the '
+                                                                     'slug or ID of the project '
+                                                                     'you mean to write to, such '
+                                                                     'as the Snipara project of '
+                                                                     'the repository you work in. '
+                                                                     'If this connection is bound '
+                                                                     'to another project, the call '
+                                                                     'is refused and nothing is '
+                                                                     'written.'}},
                   'required': ['review_plan_id', 'reason', 'actions'],
                   'additionalProperties': False},
   'annotations': {'title': 'Apply authorized project decision review',
@@ -4785,7 +5158,19 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                                                                     'item_id',
                                                                     'project_id',
                                                                     'action'],
-                                                       'additionalProperties': False}}},
+                                                       'additionalProperties': False}},
+                                 'expected_project': {'type': 'string',
+                                                      'minLength': 1,
+                                                      'maxLength': 200,
+                                                      'description': 'Optional safety check: the '
+                                                                     'slug or ID of the project '
+                                                                     'you mean to write to, such '
+                                                                     'as the Snipara project of '
+                                                                     'the repository you work in. '
+                                                                     'If this connection is bound '
+                                                                     'to another project, the call '
+                                                                     'is refused and nothing is '
+                                                                     'written.'}},
                   'required': ['review_plan_id', 'reason', 'actions'],
                   'additionalProperties': False},
   'annotations': {'title': 'Apply an authorized team Inbox review',
@@ -4826,7 +5211,19 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                                                                 'needed'},
                                  'tags': {'type': 'array',
                                           'items': {'type': 'string'},
-                                          'description': 'Tags for the new decision'}},
+                                          'description': 'Tags for the new decision'},
+                                 'expected_project': {'type': 'string',
+                                                      'minLength': 1,
+                                                      'maxLength': 200,
+                                                      'description': 'Optional safety check: the '
+                                                                     'slug or ID of the project '
+                                                                     'you mean to write to, such '
+                                                                     'as the Snipara project of '
+                                                                     'the repository you work in. '
+                                                                     'If this connection is bound '
+                                                                     'to another project, the call '
+                                                                     'is refused and nothing is '
+                                                                     'written.'}},
                   'required': ['old_decision_id',
                                'title',
                                'owner',
@@ -4875,7 +5272,19 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                                           'enum': ['doc', 'code'],
                                           'default': 'doc',
                                           'description': 'Which index to rebuild when creating a '
-                                                         'new job'}},
+                                                         'new job'},
+                                 'expected_project': {'type': 'string',
+                                                      'minLength': 1,
+                                                      'maxLength': 200,
+                                                      'description': 'Optional safety check: the '
+                                                                     'slug or ID of the project '
+                                                                     'you mean to write to, such '
+                                                                     'as the Snipara project of '
+                                                                     'the repository you work in. '
+                                                                     'If this connection is bound '
+                                                                     'to another project, the call '
+                                                                     'is refused and nothing is '
+                                                                     'written.'}},
                   'required': []}},
  {'name': 'snipara_search_analytics',
   'description': 'Get comprehensive search analytics for your project.\n'
@@ -4979,7 +5388,19 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                                                        'maxLength': 160,
                                                        'description': 'Stable coding-agent '
                                                                       'identifier supplied by the '
-                                                                      'caller.'}},
+                                                                      'caller.'},
+                                 'expected_project': {'type': 'string',
+                                                      'minLength': 1,
+                                                      'maxLength': 200,
+                                                      'description': 'Optional safety check: the '
+                                                                     'slug or ID of the project '
+                                                                     'you mean to write to, such '
+                                                                     'as the Snipara project of '
+                                                                     'the repository you work in. '
+                                                                     'If this connection is bound '
+                                                                     'to another project, the call '
+                                                                     'is refused and nothing is '
+                                                                     'written.'}},
                   'required': ['idempotency_key']},
   'annotations': {'title': 'Approve adaptive routing handoff',
                   'readOnlyHint': False,
