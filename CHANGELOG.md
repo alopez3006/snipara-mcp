@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.0.2
+
+- The 35 project write tools accept an optional `expected_project`: the slug or ID of the project you mean to write to. If the connection is bound to another project, the server refuses the call and nothing is written. The client forwards the argument on every write and reports a refusal as an error, never as a stored result.
+- `snipara_inject` and `snipara_clear_context` keep the local session context when the server refuses the call.
+- README brought up to date: the 12-tool default surface, the current `snipara_*` names, and no Orchestrator.
+
 ## 5.0.1
 
 - Add `snipara_delete_document` to the tool contract. The hosted server has offered it since 2026-11-27: it deletes one document by path, with its chunks and vectors, and only from the project of the caller's key. The package did not list it, so stdio clients could not call it.
