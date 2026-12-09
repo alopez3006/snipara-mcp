@@ -2420,7 +2420,33 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                  'cannot approve business judgments. Missing evidence is retryable; only '
                  'unsupported interpretation requires human judgment.',
   'inputSchema': {'type': 'object',
-                  'properties': {'session_id': {'type': 'string',
+                  'properties': {'visibility': {'type': 'string',
+                                                'enum': ['PUBLIC', 'SHARED', 'CONFIDENTIAL'],
+                                                'description': 'Who outside the project may read '
+                                                               'this memory: PUBLIC (any outside '
+                                                               'caller with an access grant), '
+                                                               'SHARED (grants that list it) or '
+                                                               'CONFIDENTIAL (never outside the '
+                                                               'project; the default). Internal '
+                                                               'callers read every level.'},
+                                 'origin': {'type': 'string',
+                                            'enum': ['internal', 'external'],
+                                            'description': 'external: this records what an outside '
+                                                           'party (customer, supplier, partner) '
+                                                           'said. It is stored as a candidate for '
+                                                           'review, CONFIDENTIAL unless you set a '
+                                                           'level, never approved automatically, '
+                                                           'never replaces an internal memory, and '
+                                                           'is returned with trusted=false. An '
+                                                           'access grant always writes external '
+                                                           'memories.'},
+                                 'counterpart_id': {'type': 'string',
+                                                    'maxLength': 200,
+                                                    'description': 'With origin=external: who said '
+                                                                   'it (the counterpart id of '
+                                                                   'their access grant, or your '
+                                                                   'own label).'},
+                                 'session_id': {'type': 'string',
                                                 'maxLength': 128,
                                                 'description': 'Workflow session id. A repeat of a '
                                                                'statement already stored is not '
@@ -2616,7 +2642,33 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                  'context tools for source documents. Returns whether storage occurred, duplicate '
                  'evidence, the memory ID, and reconciliation actions.',
   'inputSchema': {'type': 'object',
-                  'properties': {'include_metadata': {'type': 'boolean',
+                  'properties': {'visibility': {'type': 'string',
+                                                'enum': ['PUBLIC', 'SHARED', 'CONFIDENTIAL'],
+                                                'description': 'Who outside the project may read '
+                                                               'this memory: PUBLIC (any outside '
+                                                               'caller with an access grant), '
+                                                               'SHARED (grants that list it) or '
+                                                               'CONFIDENTIAL (never outside the '
+                                                               'project; the default). Internal '
+                                                               'callers read every level.'},
+                                 'origin': {'type': 'string',
+                                            'enum': ['internal', 'external'],
+                                            'description': 'external: this records what an outside '
+                                                           'party (customer, supplier, partner) '
+                                                           'said. It is stored as a candidate for '
+                                                           'review, CONFIDENTIAL unless you set a '
+                                                           'level, never approved automatically, '
+                                                           'never replaces an internal memory, and '
+                                                           'is returned with trusted=false. An '
+                                                           'access grant always writes external '
+                                                           'memories.'},
+                                 'counterpart_id': {'type': 'string',
+                                                    'maxLength': 200,
+                                                    'description': 'With origin=external: who said '
+                                                                   'it (the counterpart id of '
+                                                                   'their access grant, or your '
+                                                                   'own label).'},
+                                 'include_metadata': {'type': 'boolean',
                                                       'default': False,
                                                       'description': 'MCP presentation: true '
                                                                      'returns the full stored '
@@ -4204,7 +4256,32 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                  '.pptx, .svg, .vsdx, .xlsx). Binary payloads should use base64:<payload> except '
                  'SVG, which may use raw XML.',
   'inputSchema': {'type': 'object',
-                  'properties': {'path': {'type': 'string',
+                  'properties': {'visibility': {'type': 'string',
+                                                'enum': ['PUBLIC', 'SHARED', 'CONFIDENTIAL'],
+                                                'description': 'Who outside the project may read '
+                                                               'this document: PUBLIC (any outside '
+                                                               'caller with an access grant), '
+                                                               'SHARED (grants that list it) or '
+                                                               'CONFIDENTIAL (never outside the '
+                                                               'project; the default, and an '
+                                                               'update without this field keeps '
+                                                               'the current level). Internal '
+                                                               'callers read every level.'},
+                                 'origin': {'type': 'string',
+                                            'enum': ['internal', 'external'],
+                                            'description': 'external: the document came from an '
+                                                           "outside party (a customer's brief, a "
+                                                           "supplier's terms). It stays "
+                                                           'CONFIDENTIAL unless you set a level, '
+                                                           'no visibility rule opens it, and every '
+                                                           'section quoted from it says '
+                                                           'trusted=false. Omit to keep the '
+                                                           'current origin.'},
+                                 'counterpart_id': {'type': 'string',
+                                                    'maxLength': 200,
+                                                    'description': 'With origin=external: which '
+                                                                   'outside party it came from.'},
+                                 'path': {'type': 'string',
                                           'description': "Document path (e.g., 'docs/api.md')"},
                                  'content': {'type': 'string',
                                              'description': 'Document content, or base64:<payload> '
@@ -5178,6 +5255,166 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                   'destructiveHint': True,
                   'idempotentHint': False,
                   'openWorldHint': False}},
+ {'name': 'snipara_visibility_suggest',
+  'description': 'Suggest who outside the project may read documents or memories you have read. A '
+                 'suggestion that closes content (prices, margins, personal data, secrets, '
+                 'anything internal) is applied at once. A suggestion that opens content (to '
+                 'SHARED or PUBLIC) is never applied by you: it waits for a project admin to '
+                 'approve it. Give a short reason for each suggestion.',
+  'inputSchema': {'type': 'object',
+                  'properties': {'suggestions': {'type': 'array',
+                                                 'minItems': 1,
+                                                 'maxItems': 200,
+                                                 'items': {'type': 'object',
+                                                           'properties': {'document_path': {'type': 'string',
+                                                                                            'maxLength': 1000},
+                                                                          'document_id': {'type': 'string',
+                                                                                          'maxLength': 100},
+                                                                          'memory_id': {'type': 'string',
+                                                                                        'maxLength': 100},
+                                                                          'level': {'type': 'string',
+                                                                                    'enum': ['PUBLIC',
+                                                                                             'SHARED',
+                                                                                             'CONFIDENTIAL']},
+                                                                          'reason': {'type': 'string',
+                                                                                     'maxLength': 500}},
+                                                           'required': ['level'],
+                                                           'additionalProperties': False},
+                                                 'description': 'One entry per document (path or '
+                                                                'id) or memory (id), with the '
+                                                                'level you suggest.'},
+                                 'expected_project': {'type': 'string',
+                                                      'minLength': 1,
+                                                      'maxLength': 200,
+                                                      'description': 'Optional safety check: the '
+                                                                     'slug or ID of the project '
+                                                                     'you mean to write to, such '
+                                                                     'as the Snipara project of '
+                                                                     'the repository you work in. '
+                                                                     'If this connection is bound '
+                                                                     'to another project, the call '
+                                                                     'is refused and nothing is '
+                                                                     'written.'}},
+                  'required': ['suggestions'],
+                  'additionalProperties': False},
+  'idempotentHint': True,
+  'openWorldHint': False,
+  'annotations': {'title': 'Suggest who outside the project may read content',
+                  'readOnlyHint': False,
+                  'destructiveHint': False,
+                  'idempotentHint': True,
+                  'openWorldHint': False}},
+ {'name': 'snipara_visibility',
+  'description': 'Decide what outside callers (access grants) may read, in bulk. ADMIN only. '
+                 'action=status shows the outside access switch, counts per level, rules and '
+                 'active grants. action=set gives documents (path patterns such as catalogue/** or '
+                 'ids) and memories (ids or categories) a level by hand; action=reset hands them '
+                 'back to the rules. action=add_rule / remove_rule manage project rules '
+                 '(DOCUMENT_PATH, MEMORY_CATEGORY, MEMORY_TYPE): every row not set by hand follows '
+                 'them, the most restrictive matching level wins, CONFIDENTIAL when none matches. '
+                 'action=outside_access turns access grants on or off. A change that opens content '
+                 'or turns access on returns a preview and changes nothing until confirm=true: '
+                 'show the preview to the user first. Closing changes apply at once. '
+                 'action=suggestions lists the levels agents suggested that would open content; '
+                 'action=review approves (approve_ids) or rejects (reject_ids) them, by id or '
+                 '"all".',
+  'inputSchema': {'type': 'object',
+                  'properties': {'action': {'type': 'string',
+                                            'enum': ['status',
+                                                     'set',
+                                                     'reset',
+                                                     'add_rule',
+                                                     'remove_rule',
+                                                     'outside_access',
+                                                     'suggestions',
+                                                     'review'],
+                                            'default': 'status',
+                                            'description': 'What to do; status changes nothing.'},
+                                 'level': {'type': 'string',
+                                           'enum': ['PUBLIC', 'SHARED', 'CONFIDENTIAL'],
+                                           'description': 'Level for set and add_rule.'},
+                                 'document_paths': {'type': 'array',
+                                                    'items': {'type': 'string', 'maxLength': 300},
+                                                    'maxItems': 200,
+                                                    'description': 'Document path patterns for set '
+                                                                   'and reset: * within a folder, '
+                                                                   '** across folders, a trailing '
+                                                                   '/ for everything under a '
+                                                                   'folder.'},
+                                 'document_ids': {'type': 'array',
+                                                  'items': {'type': 'string', 'maxLength': 100},
+                                                  'maxItems': 5000,
+                                                  'description': 'Document ids for set and reset.'},
+                                 'memory_ids': {'type': 'array',
+                                                'items': {'type': 'string', 'maxLength': 100},
+                                                'maxItems': 5000,
+                                                'description': 'Memory ids for set and reset.'},
+                                 'memory_categories': {'type': 'array',
+                                                       'items': {'type': 'string',
+                                                                 'maxLength': 200},
+                                                       'maxItems': 200,
+                                                       'description': 'Project memory categories '
+                                                                      'for set and reset '
+                                                                      '(case-insensitive).'},
+                                 'target': {'type': 'string',
+                                            'enum': ['DOCUMENT_PATH',
+                                                     'MEMORY_CATEGORY',
+                                                     'MEMORY_TYPE'],
+                                            'description': 'What a rule matches, for add_rule and '
+                                                           'remove_rule.'},
+                                 'pattern': {'type': 'string',
+                                             'minLength': 1,
+                                             'maxLength': 300,
+                                             'description': 'Path pattern, category or memory type '
+                                                            '(FACT, DECISION...) the rule '
+                                                            'matches.'},
+                                 'rule_id': {'type': 'string',
+                                             'maxLength': 100,
+                                             'description': 'Rule id for remove_rule, instead of '
+                                                            'target and pattern.'},
+                                 'enabled': {'type': 'boolean',
+                                             'description': 'For outside_access: true turns access '
+                                                            'grants on for this project, false '
+                                                            'off.'},
+                                 'approve_ids': {'description': 'For review: suggestion ids to '
+                                                                'approve, or "all" for every '
+                                                                'pending one.',
+                                                 'anyOf': [{'type': 'string', 'enum': ['all']},
+                                                           {'type': 'array',
+                                                            'items': {'type': 'string',
+                                                                      'maxLength': 100},
+                                                            'maxItems': 5000}]},
+                                 'reject_ids': {'description': 'For review: suggestion ids to '
+                                                               'reject, or "all" for every pending '
+                                                               'one.',
+                                                'anyOf': [{'type': 'string', 'enum': ['all']},
+                                                          {'type': 'array',
+                                                           'items': {'type': 'string',
+                                                                     'maxLength': 100},
+                                                           'maxItems': 5000}]},
+                                 'confirm': {'type': 'boolean',
+                                             'default': False,
+                                             'description': 'Apply a change that opens content or '
+                                                            'turns outside access on. Set it only '
+                                                            'after the user approved the preview.'},
+                                 'expected_project': {'type': 'string',
+                                                      'minLength': 1,
+                                                      'maxLength': 200,
+                                                      'description': 'Optional safety check: the '
+                                                                     'slug or ID of the project '
+                                                                     'you mean to write to, such '
+                                                                     'as the Snipara project of '
+                                                                     'the repository you work in. '
+                                                                     'If this connection is bound '
+                                                                     'to another project, the call '
+                                                                     'is refused and nothing is '
+                                                                     'written.'}},
+                  'additionalProperties': False},
+  'annotations': {'title': 'Manage what outside callers may read',
+                  'readOnlyHint': False,
+                  'destructiveHint': False,
+                  'idempotentHint': True,
+                  'openWorldHint': False}},
  {'name': 'snipara_decision_supersede',
   'description': 'Supersede an existing decision with a new one.\n'
                  '\n'
@@ -5507,6 +5744,8 @@ MCP_TOOL_NAMES = ['snipara_collaboration_status',
  'snipara_inbox_review_queue',
  'snipara_inbox_review_plan',
  'snipara_inbox_review_apply',
+ 'snipara_visibility_suggest',
+ 'snipara_visibility',
  'snipara_decision_supersede',
  'snipara_index_health',
  'snipara_index_recommendations',
