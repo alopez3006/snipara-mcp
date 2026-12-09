@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.0.3
+
+- Add `snipara_visibility` and `snipara_visibility_suggest` to the tool contract. Project admins set who outside the project may read documents and memories (PUBLIC, SHARED or CONFIDENTIAL, the default), by hand or with rules; agents suggest levels, closing applies at once and opening waits for an admin.
+- `snipara_remember` and `snipara_remember_if_novel` accept `visibility`, `origin` and `counterpart_id`. A memory with `origin: external` records what an outside party said: it is stored as a confidential candidate for review and returned with `trusted: false`.
+- The hosted server has offered these since 2026-12-09.
+
 ## 5.0.2
 
 - The 35 project write tools accept an optional `expected_project`: the slug or ID of the project you mean to write to. If the connection is bound to another project, the server refuses the call and nothing is written. The client forwards the argument on every write and reports a refusal as an error, never as a stored result.
