@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.0.4
+
+- `snipara_remember` and `snipara_remember_if_novel` accept `space`: for a key limited to several spaces, the id or slug of the one to store the memory in. Without it the memory lands in the key's first space; a space outside the key's spaces is refused. Callers with no space limit ignore it.
+- The hosted server has offered this since 2026-12-13.
+
 ## 5.0.3
 
 - Add `snipara_visibility` and `snipara_visibility_suggest` to the tool contract. Project admins set who outside the project may read documents and memories (PUBLIC, SHARED or CONFIDENTIAL, the default), by hand or with rules; agents suggest levels, closing applies at once and opening waits for an admin.
