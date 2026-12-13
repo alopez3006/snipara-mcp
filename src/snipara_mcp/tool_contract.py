@@ -5260,7 +5260,9 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                  'suggestion that closes content (prices, margins, personal data, secrets, '
                  'anything internal) is applied at once. A suggestion that opens content (to '
                  'SHARED or PUBLIC) is never applied by you: it waits for a project admin to '
-                 'approve it. Give a short reason for each suggestion.',
+                 'approve it. You may also suggest putting a document or memory in a space (a '
+                 'named part of the project that grants and keys may be limited to); that always '
+                 'waits for an admin. Give a short reason for each suggestion.',
   'inputSchema': {'type': 'object',
                   'properties': {'suggestions': {'type': 'array',
                                                  'minItems': 1,
@@ -5276,13 +5278,15 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                                                                                     'enum': ['PUBLIC',
                                                                                              'SHARED',
                                                                                              'CONFIDENTIAL']},
+                                                                          'space': {'type': 'string',
+                                                                                    'maxLength': 100},
                                                                           'reason': {'type': 'string',
                                                                                      'maxLength': 500}},
-                                                           'required': ['level'],
                                                            'additionalProperties': False},
                                                  'description': 'One entry per document (path or '
-                                                                'id) or memory (id), with the '
-                                                                'level you suggest.'},
+                                                                'id) or memory (id), with either '
+                                                                'the level you suggest or the '
+                                                                'space (slug) it should be in.'},
                                  'expected_project': {'type': 'string',
                                                       'minLength': 1,
                                                       'maxLength': 200,
@@ -5317,7 +5321,13 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                  'show the preview to the user first. Closing changes apply at once. '
                  'action=suggestions lists the levels agents suggested that would open content; '
                  'action=review approves (approve_ids) or rejects (reject_ids) them, by id or '
-                 '"all".',
+                 '"all". Spaces are named parts of a project (document path patterns, memory '
+                 'categories and types) that grants and keys may be limited to: action=spaces '
+                 'lists them with counts and holders; add_space / update_space / remove_space '
+                 'manage them; assign_space puts named rows in a space by hand (unassign=true '
+                 'takes them out); access_spaces sets the spaces of one grant, project key or '
+                 'integrator client key (whole_project=true gives it the whole project). A change '
+                 'that lets a limited grant or key read more previews until confirm=true.',
   'inputSchema': {'type': 'object',
                   'properties': {'action': {'type': 'string',
                                             'enum': ['status',
@@ -5327,7 +5337,13 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                                                      'remove_rule',
                                                      'outside_access',
                                                      'suggestions',
-                                                     'review'],
+                                                     'review',
+                                                     'spaces',
+                                                     'add_space',
+                                                     'update_space',
+                                                     'remove_space',
+                                                     'assign_space',
+                                                     'access_spaces'],
                                             'default': 'status',
                                             'description': 'What to do; status changes nothing.'},
                                  'level': {'type': 'string',
@@ -5336,11 +5352,11 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                                  'document_paths': {'type': 'array',
                                                     'items': {'type': 'string', 'maxLength': 300},
                                                     'maxItems': 200,
-                                                    'description': 'Document path patterns for set '
-                                                                   'and reset: * within a folder, '
-                                                                   '** across folders, a trailing '
-                                                                   '/ for everything under a '
-                                                                   'folder.'},
+                                                    'description': 'Document path patterns for '
+                                                                   'set, reset and assign_space: * '
+                                                                   'within a folder, ** across '
+                                                                   'folders, a trailing / for '
+                                                                   'everything under a folder.'},
                                  'document_ids': {'type': 'array',
                                                   'items': {'type': 'string', 'maxLength': 100},
                                                   'maxItems': 5000,
@@ -5354,8 +5370,12 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                                                                  'maxLength': 200},
                                                        'maxItems': 200,
                                                        'description': 'Project memory categories '
-                                                                      'for set and reset '
-                                                                      '(case-insensitive).'},
+                                                                      '(case-insensitive): the '
+                                                                      'rows to change for set, '
+                                                                      'reset and assign_space; the '
+                                                                      'categories a space holds '
+                                                                      'for add_space and '
+                                                                      'update_space.'},
                                  'target': {'type': 'string',
                                             'enum': ['DOCUMENT_PATH',
                                                      'MEMORY_CATEGORY',
@@ -5392,11 +5412,72 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                                                            'items': {'type': 'string',
                                                                      'maxLength': 100},
                                                            'maxItems': 5000}]},
+                                 'space': {'type': 'string',
+                                           'maxLength': 100,
+                                           'description': 'Space slug or id, for update_space, '
+                                                          'remove_space and assign_space.'},
+                                 'name': {'type': 'string',
+                                          'maxLength': 100,
+                                          'description': 'Space name, for add_space and '
+                                                         'update_space.'},
+                                 'slug': {'type': 'string',
+                                          'maxLength': 63,
+                                          'description': 'Space slug (lowercase, digits, dashes); '
+                                                         'add_space derives it from name if '
+                                                         'omitted.'},
+                                 'document_patterns': {'type': 'array',
+                                                       'items': {'type': 'string',
+                                                                 'maxLength': 300},
+                                                       'maxItems': 50,
+                                                       'description': 'Document path patterns a '
+                                                                      'space holds, for add_space '
+                                                                      'and update_space.'},
+                                 'memory_types': {'type': 'array',
+                                                  'items': {'type': 'string',
+                                                            'enum': ['FACT',
+                                                                     'DECISION',
+                                                                     'LEARNING',
+                                                                     'PREFERENCE',
+                                                                     'TODO',
+                                                                     'CONTEXT']},
+                                                  'maxItems': 6,
+                                                  'description': 'Project memory types a space '
+                                                                 'holds, for add_space and '
+                                                                 'update_space.'},
+                                 'unassign': {'type': 'boolean',
+                                              'default': False,
+                                              'description': 'For assign_space: take the named '
+                                                             'rows out of the space instead.'},
+                                 'grant_id': {'type': 'string',
+                                              'maxLength': 100,
+                                              'description': 'For access_spaces: the access grant '
+                                                             'to change.'},
+                                 'api_key_id': {'type': 'string',
+                                                'maxLength': 100,
+                                                'description': 'For access_spaces: the project API '
+                                                               'key to change.'},
+                                 'client_key_id': {'type': 'string',
+                                                   'maxLength': 100,
+                                                   'description': 'For access_spaces: the '
+                                                                  'integrator client key to '
+                                                                  'change.'},
+                                 'spaces': {'type': 'array',
+                                            'items': {'type': 'string', 'maxLength': 100},
+                                            'maxItems': 100,
+                                            'description': 'For access_spaces: the space slugs or '
+                                                           'ids the grant or key may read.'},
+                                 'whole_project': {'type': 'boolean',
+                                                   'description': 'For access_spaces: give the '
+                                                                  'grant or key the whole project '
+                                                                  'again.'},
                                  'confirm': {'type': 'boolean',
                                              'default': False,
-                                             'description': 'Apply a change that opens content or '
-                                                            'turns outside access on. Set it only '
-                                                            'after the user approved the preview.'},
+                                             'description': 'Apply a change that opens content, '
+                                                            'turns outside access on, lets a grant '
+                                                            'or key limited to spaces read more, '
+                                                            'or removes a space that grants or '
+                                                            'keys hold. Set it only after the user '
+                                                            'approved the preview.'},
                                  'expected_project': {'type': 'string',
                                                       'minLength': 1,
                                                       'maxLength': 200,
