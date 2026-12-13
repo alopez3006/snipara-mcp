@@ -2538,6 +2538,13 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                                  'category': {'type': 'string',
                                               'maxLength': 200,
                                               'description': 'Optional category for grouping'},
+                                 'space': {'type': 'string',
+                                           'maxLength': 100,
+                                           'description': 'Keys limited to several spaces only: id '
+                                                          "or slug of one of the key's spaces to "
+                                                          'store this memory in. Default: the '
+                                                          "key's first space. A space outside the "
+                                                          "key's spaces is refused."},
                                  'ttl_days': {'type': 'integer',
                                               'description': 'Days until expiration (null = '
                                                              'permanent)'},
@@ -2718,6 +2725,13 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                                               'description': 'Optional stable category used to '
                                                              'group and deduplicate related '
                                                              'memories.'},
+                                 'space': {'type': 'string',
+                                           'maxLength': 100,
+                                           'description': 'Keys limited to several spaces only: id '
+                                                          "or slug of one of the key's spaces to "
+                                                          'store this memory in. Default: the '
+                                                          "key's first space. A space outside the "
+                                                          "key's spaces is refused."},
                                  'ttl_days': {'type': 'integer',
                                               'description': 'Optional retention period in days; '
                                                              'omit only for knowledge that should '
