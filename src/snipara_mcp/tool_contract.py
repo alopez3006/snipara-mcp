@@ -2538,13 +2538,16 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                                           'default': 'fact'},
                                  'scope': {'type': 'string',
                                            'enum': ['agent', 'project', 'team', 'user'],
-                                           'default': 'project',
                                            'description': 'Memory owner boundary. scope=agent '
                                                           'requires agent_id; scope=user is '
                                                           'personal to the authenticated user or '
                                                           'integrator external_user_id; scope=team '
                                                           'requires the current project to belong '
-                                                          'to a team.'},
+                                                          'to a team. When omitted: user for an '
+                                                          'integrator client key that passes '
+                                                          'external_user_id, project otherwise. '
+                                                          'Integrator client keys cannot use '
+                                                          'scope=team.'},
                                  'agent_id': {'type': 'string',
                                               'description': 'Required when scope=agent; '
                                                              'identifies the agent-owned memory '
@@ -2727,11 +2730,14 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                                                          'filtering.'},
                                  'scope': {'type': 'string',
                                            'enum': ['agent', 'project', 'team', 'user'],
-                                           'default': 'project',
                                            'description': 'Memory owner boundary. scope=agent '
                                                           'requires agent_id; scope=user is '
                                                           'personal to the authenticated user or '
-                                                          'integrator external_user_id.'},
+                                                          'integrator external_user_id. When '
+                                                          'omitted: user for an integrator client '
+                                                          'key that passes external_user_id, '
+                                                          'project otherwise. Integrator client '
+                                                          'keys cannot use scope=team.'},
                                  'agent_id': {'type': 'string',
                                               'description': 'Required when scope=agent; '
                                                              'identifies the agent-owned memory '
@@ -3124,7 +3130,25 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                                                                                           'project',
                                                                                           'team',
                                                                                           'user'],
-                                                                                 'default': 'project'},
+                                                                                 'description': 'When '
+                                                                                                'omitted: '
+                                                                                                'user '
+                                                                                                'for '
+                                                                                                'an '
+                                                                                                'integrator '
+                                                                                                'client '
+                                                                                                'key '
+                                                                                                'that '
+                                                                                                'passes '
+                                                                                                'external_user_id, '
+                                                                                                'project '
+                                                                                                'otherwise. '
+                                                                                                'Integrator '
+                                                                                                'client '
+                                                                                                'keys '
+                                                                                                'cannot '
+                                                                                                'use '
+                                                                                                'scope=team.'},
                                                                        'agent_id': {'type': 'string',
                                                                                     'description': 'Required '
                                                                                                    'when '
