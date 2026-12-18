@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.0.5
+
+- Memory scope descriptions no longer announce a `project` default. When `scope` is omitted, an integrator client key that passes `external_user_id` writes and recalls at `user` scope, and anyone else at `project` scope; integrator client keys cannot use `scope=team`. The hosted server has behaved this way since 2026-12-17.
+- `expected_project` is described as a check to send with every write: the Snipara project, or the GitHub owner/repo, of the repository whose files the work changes, not the repository of the current folder.
+- Tool descriptions only: no tool, argument or forwarding change.
+
 ## 5.0.4
 
 - `snipara_remember` and `snipara_remember_if_novel` accept `space`: for a key limited to several spaces, the id or slug of the one to store the memory in. Without it the memory lands in the key's first space; a space outside the key's spaces is refused. Callers with no space limit ignore it.
