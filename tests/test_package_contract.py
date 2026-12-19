@@ -470,6 +470,29 @@ def test_load_auth_does_not_fallback_to_other_project_when_workspace_is_explicit
     assert project_id == "snipara"
 
 
+def test_workspace_pin_never_falls_through_to_another_sdk_project(monkeypatch) -> None:
+    _clear_auth_env(monkeypatch)
+    _stub_empty_sdk_config(monkeypatch)
+    monkeypatch.setenv("SNIPARA_PROJECT_SLUG", "reports")
+    tokens = {"p1": {"project_slug": "dedicated", "access_token": "token"}}
+    monkeypatch.setattr(mcp_auth, "load_tokens", lambda: tokens)
+    project = types.SimpleNamespace(api_key="fixture", slug="account")
+    sys.modules["snipara.config"].load_config = lambda: types.SimpleNamespace(project=project)
+    assert mcp_server._load_auth() == (None, "none", "reports")
+    monkeypatch.setenv("SNIPARA_PROJECT_ID", "p1")
+    assert mcp_server._load_auth() == (None, "none", "p1")
+    project.slug = "reports"
+    assert mcp_server._load_auth() == (None, "none", "p1")
+    monkeypatch.setenv("SNIPARA_API_KEY", "explicit")
+    assert mcp_server._load_auth() == ("explicit", "api_key", "p1")
+    monkeypatch.delenv("SNIPARA_API_KEY")
+    monkeypatch.delenv("SNIPARA_PROJECT_ID")
+    assert mcp_server._load_auth() == ("fixture", "api_key", "reports")
+    monkeypatch.setenv("SNIPARA_PROJECT_ID", "p1")
+    monkeypatch.delenv("SNIPARA_PROJECT_SLUG")
+    assert mcp_server._load_auth() == ("token", "oauth", "p1")
+
+
 def test_load_auth_uses_env_api_key_after_explicit_project_miss(monkeypatch) -> None:
     """Explicit workspaces should fall back to env auth, not another token."""
     _clear_auth_env(monkeypatch)
@@ -564,7 +587,7 @@ async def test_paged_document_contract_and_forwarding(monkeypatch) -> None:
 def test_actual_sdk_initialization_options_use_package_identity():
     options = mcp_server.server.create_initialization_options()
     assert options.server_name == "snipara"
-    assert options.server_version == snipara_mcp.__version__ == "5.0.6"
+    assert options.server_version == snipara_mcp.__version__ == "5.0.7"
 
 
 def test_checkout_version_discovery_does_not_require_python311_tomllib(monkeypatch):
@@ -576,4 +599,4 @@ def test_checkout_version_discovery_does_not_require_python311_tomllib(monkeypat
             raise ModuleNotFoundError("simulated Python3.10 standard library")
         return original(name, *args, **kwargs)
     monkeypatch.setattr(builtins, "__import__", without_tomllib)
-    assert _version._discover_version() == "5.0.6"
+    assert _version._discover_version() == "5.0.7"

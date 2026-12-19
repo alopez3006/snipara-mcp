@@ -61,7 +61,7 @@ def _requested_project() -> tuple[str | None, str | None, str | None]:
     """Return the explicitly requested project from environment."""
     env_project_id = os.environ.get("SNIPARA_PROJECT_ID") or None
     env_project_slug = os.environ.get("SNIPARA_PROJECT_SLUG") or None
-    runtime_project = env_project_slug or env_project_id
+    runtime_project = env_project_id or env_project_slug
     return env_project_id, env_project_slug, runtime_project
 
 
@@ -98,37 +98,15 @@ def _load_auth() -> tuple[str | None, str, str | None]:
         try:
             from .auth import load_tokens
 
-            tokens = load_tokens()
-            if tokens:
-                explicit_project_requested = bool(env_project_id or env_project_slug)
-
-                if explicit_project_requested:
-                    matching_tokens: list[tuple[str, dict[str, Any]]] = []
-                    seen_projects: set[str] = set()
-
-                    if env_project_id and env_project_id in tokens:
-                        matching_tokens.append((env_project_id, tokens[env_project_id]))
-                        seen_projects.add(env_project_id)
-
-                    if env_project_slug:
-                        for project_id, token_data in tokens.items():
-                            if project_id in seen_projects:
-                                continue
-                            if token_data.get("project_slug") == env_project_slug:
-                                matching_tokens.append((project_id, token_data))
-                                seen_projects.add(project_id)
-
-                    for project_id, token_data in matching_tokens:
-                        auth = _auth_from_token(project_id, token_data)
-                        if auth:
-                            return auth
-                else:
-                    # Only fall back to the first available stored token when no
-                    # project has been pinned explicitly by the workspace.
-                    for project_id, token_data in tokens.items():
-                        auth = _auth_from_token(project_id, token_data)
-                        if auth:
-                            return auth
+            for project_id, token_data in load_tokens().items():
+                if env_project_id and project_id != env_project_id:
+                    continue
+                if env_project_slug and token_data.get("project_slug") != env_project_slug:
+                    continue
+                auth = _auth_from_token(project_id, token_data)
+                if auth:
+                    # A stored slug may be stale. Keep an explicit ID in the request URL.
+                    return auth[0], auth[1], env_project_id or auth[2]
         except ImportError:
             pass  # auth module not available
         except Exception:
@@ -147,7 +125,9 @@ def _load_auth() -> tuple[str | None, str, str | None]:
         cfg = load_config()
         cfg_key = cfg.project.api_key or ""
         cfg_slug = cfg.project.slug or ""
-        if cfg_key and cfg_slug:
+        if cfg_key and cfg_slug and all(
+            not pin or cfg_slug == pin for pin in (env_project_id, env_project_slug)
+        ):
             return cfg_key, "api_key", cfg_slug
     except ImportError:
         pass  # snipara SDK not installed
@@ -261,28 +241,12 @@ _expected_project_call: ContextVar[tuple[str, Any] | None] = ContextVar(
 )
 
 
-def _project_refusal_as_error(response: dict[str, Any]) -> dict[str, Any]:
-    """Report a bound-project refusal as a failed call, so no handler renders it as done."""
-    payload = response.get("result") if isinstance(response, dict) else None
-    if (
-        response.get("success")
-        and isinstance(payload, dict)
-        and payload.get("code") in _PROJECT_REFUSAL_CODES
-    ):
-        return {**response, "success": False, "error": payload.get("error")}
-    return response
+class _ProjectRefusal(Exception):
+    """Stop the handler before it can change local state or format a successful write."""
 
-
-def _project_refusal(result: dict[str, Any]) -> str | None:
-    """Return the refusal message when call_api reported a bound-project refusal."""
-    payload = result.get("result") if isinstance(result, dict) else None
-    if (
-        not result.get("success")
-        and isinstance(payload, dict)
-        and payload.get("code") in _PROJECT_REFUSAL_CODES
-    ):
-        return str(result.get("error") or payload.get("error"))
-    return None
+    def __init__(self, code: str, message: str):
+        super().__init__(message)
+        self.code = code
 
 
 async def call_api(
@@ -304,7 +268,10 @@ async def call_api(
         response.raise_for_status()
         result = response.json()
     if EXPECTED_PROJECT_ARGUMENT in params:
-        return _project_refusal_as_error(result)
+        # Older servers return success=true even for a structured refusal.
+        payload = result.get("result")
+        if isinstance(payload, dict) and payload.get("code") in _PROJECT_REFUSAL_CODES:
+            raise _ProjectRefusal(payload["code"], payload.get("error") or "Project check failed.")
     return result
 
 
@@ -547,6 +514,27 @@ def _generic_success_response(name: str, payload: Any) -> list[TextContent]:
     return [TextContent(type="text", text=f"**{name}**\n```json\n{_json_text(payload)}\n```")]
 
 
+def _document_read_response(name: str, arguments: dict[str, Any], data: Any) -> list[TextContent]:
+    """Older servers can silently ignore a revision pin. Never forward unverified lines."""
+    if "expected_revision" not in arguments:
+        return _generic_success_response(name, data)
+    path = next((arguments[k] for k in ("file_path", "file", "path", "document") if arguments.get(k)), None)
+    expected = arguments["expected_revision"]
+    result = data if isinstance(data, dict) else {}
+    status = result.get("read_status")
+    receipt = result.get("indexing")
+    if status == "failed" and result.get("error") and "content" not in result:
+        return _generic_success_response(name, result)
+    if not (
+        path and result.get("file_path") == path
+        and expected and isinstance(receipt, dict) and receipt.get("revision") == expected
+        and status in ("accepted", "indexing", "available", "failed")
+        and ("content" not in result or status == "available")
+    ):
+        data = {"read_status": "failed", "error": "revision_unverified"}
+    return _generic_success_response(name, data)
+
+
 def _format_memory_error(error: str | None) -> str:
     """Add targeted guidance for common memory parameter mistakes."""
     message = error or "Unknown error"
@@ -753,6 +741,13 @@ def _input_error(name: str, arguments: dict[str, Any]) -> str | None:
     return None
 
 
+def _project_line(slug: str | None, project_id: str | None) -> str:
+    """Display only the destination confirmed by the server."""
+    if slug and project_id:
+        return f"\n- Project: {slug} ({project_id})"
+    return f"\n- Project: {slug or project_id}" if slug or project_id else ""
+
+
 def _canonical_tool_name(name: str) -> str:
     """Map advertised snipara_* tool IDs to backend handler names."""
     if name.startswith("snipara_"):
@@ -769,9 +764,10 @@ def _is_known_tool_name(name: str) -> bool:
 
 async def call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
     """Handle tool calls, carrying an expected_project check to the backend call."""
-    expected = (arguments or {}).get(EXPECTED_PROJECT_ARGUMENT)
     token = _expected_project_call.set(
-        (_canonical_tool_name(name), expected) if expected is not None else None
+        (_canonical_tool_name(name), arguments[EXPECTED_PROJECT_ARGUMENT])
+        if EXPECTED_PROJECT_ARGUMENT in (arguments or {})
+        else None
     )
     try:
         return await _call_tool(name, arguments)
@@ -973,13 +969,12 @@ async def _call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
                 new_context = _session_context + "\n\n" + ctx
             else:
                 new_context = ctx
-            refusal = None
             try:
-                refusal = _project_refusal(await call_api("rlm_inject", {"context": new_context}))
+                await call_api("rlm_inject", {"context": new_context})
+            except _ProjectRefusal:
+                raise
             except Exception:
                 pass
-            if refusal:
-                return [TextContent(type="text", text=f"**Error:** {refusal}")]
             _session_context = new_context
             return [
                 TextContent(
@@ -997,22 +992,24 @@ async def _call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
 
         elif name == "rlm_clear_context":
             if _session_context:
-                refusal = None
                 try:
-                    refusal = _project_refusal(await call_api("rlm_clear_context", {}))
+                    await call_api("rlm_clear_context", {})
+                except _ProjectRefusal:
+                    raise
                 except Exception:
                     pass
-                if refusal:
-                    return [TextContent(type="text", text=f"**Error:** {refusal}")]
                 _session_context = ""
                 return [TextContent(type="text", text="Session context cleared.")]
             return [TextContent(type="text", text="No context to clear.")]
 
         elif name == "rlm_stats":
-            result = await call_api("rlm_stats", {})
+            payload = {"include_index_health": True} if arguments.get("include_index_health") else {}
+            result = await call_api("rlm_stats", payload)
             if result.get("success"):
                 # Handle both "result" and "data" keys from different API responses
                 d = result.get("result", result.get("data", {}))
+                if payload:
+                    return _generic_success_response(name, d)
                 # Backend returns total_characters, not total_tokens
                 files_loaded = d.get("files_loaded", d.get("document_count", 0))
                 total_lines = d.get("total_lines", 0)
@@ -1030,7 +1027,10 @@ async def _call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
                 return [
                     TextContent(
                         type="text",
-                        text=f"**Stats:**\n- Files: {fmt(files_loaded)}\n- Lines: {fmt(total_lines)}\n- Characters: {fmt(total_chars)}\n- Sections: {fmt(sections)}",
+                        text="**Stats:**"
+                        + _project_line(d.get("project_slug"), d.get("project_id"))
+                        + f"\n- Files: {fmt(files_loaded)}\n- Lines: {fmt(total_lines)}"
+                        + f"\n- Characters: {fmt(total_chars)}\n- Sections: {fmt(sections)}",
                     )
                 ]
             return [
@@ -1057,45 +1057,46 @@ async def _call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
                 if data.get("contract") == "snipara.workflow-routing.v1":
                     return [TextContent(type="text", text=json.dumps(data, indent=1))]
 
-                if data.get("recommendations"):
-                    lines = [f"**Tool recommendations** for: {data.get('query', 'your task')}\n"]
-                    for item in data.get("recommendations", []):
+                listed = {tool["name"] for tool in _listed_tool_definitions()}
+
+                def availability(item: dict[str, Any]) -> str:
+                    # Keep server refusals even if the local profile lists the schema.
+                    if item.get("availability") == "unavailable":
+                        return f"unavailable ({item.get('blocked_by', 'server')})"
+                    public = item.get("tool", "").replace("rlm_", "snipara_", 1)
+                    if public not in TOOL_NAMES:
+                        return "unavailable (client)"
+                    if public in listed:
+                        return "advertised"
+                    # Legacy help has no caller-specific eligibility signal.
+                    return "on_demand" if item.get("availability") else "unlisted (eligibility unknown)"
+
+                if data.get("recommendations") or data.get("tools"):
+                    if data.get("recommendations"):
+                        title = f"**Tool recommendations** for: {data.get('query', 'your task')}"
+                    elif data.get("mode") == "catalog":
+                        title = f"**Tool catalog** ({data.get('count', len(data['tools']))})"
+                    else:
+                        title = f"**{data.get('tier', '').title()} tools**"
+                    lines = [title, ""]
+                    for item in data.get("recommendations") or data["tools"]:
                         lines.append(
-                            f"- `{item.get('tool', '')}` ({item.get('tier', '')}): {item.get('description', '')}"
+                            f"- `{item['tool']}` ({item.get('tier', '')}, {availability(item)}): "
+                            f"{item.get('description', '')}"
                         )
                     if data.get("tip"):
-                        lines.append("")
-                        lines.append(data["tip"])
-                    return [TextContent(type="text", text="\n".join(lines))]
-
-                if data.get("tools") and data.get("mode") == "catalog":
-                    lines = [
-                        f"**Tool catalog** ({data.get('count', len(data.get('tools', [])))})\n"
-                    ]
-                    for item in data.get("tools", []):
-                        lines.append(
-                            f"- `{item.get('tool', '')}` ({item.get('tier', '')}): {item.get('description', '')}"
-                        )
-                    if data.get("tip"):
-                        lines.append("")
-                        lines.append(data["tip"])
-                    return [TextContent(type="text", text="\n".join(lines))]
-
-                if data.get("tools") and data.get("tier"):
-                    lines = [f"**{data.get('tier', '').title()} tools**\n"]
-                    for item in data.get("tools", []):
-                        lines.append(f"- `{item.get('tool', '')}`: {item.get('description', '')}")
-                    if data.get("tip"):
-                        lines.append("")
-                        lines.append(data["tip"])
+                        lines.extend(["", data["tip"]])
                     return [TextContent(type="text", text="\n".join(lines))]
 
                 if data.get("tool"):
                     lines = [
                         f"**{data.get('tool', '')}**",
+                        availability(data),
                         f"Tier: {data.get('tier', '')}",
-                        data.get("description", ""),
+                        data.get("description") or data.get("error", ""),
                     ]
+                    if data.get("availability") == "unavailable" and data.get("invocation_guidance"):
+                        lines.append(data["invocation_guidance"])
                     use_cases = data.get("use_cases") or []
                     if use_cases:
                         lines.append("")
@@ -1134,7 +1135,7 @@ async def _call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
         elif name == "rlm_read":
             payload = {
                 key: arguments[key]
-                for key in ("file_path", "file", "path", "document", "start_line", "end_line")
+                for key in ("file_path", "file", "path", "document", "start_line", "end_line", "expected_revision")
                 if key in arguments
             }
             result = await call_api(
@@ -1142,7 +1143,7 @@ async def _call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
             )
             if result.get("success"):
                 # Preserve actual returned bounds, errors, and lifecycle authority.
-                return _generic_success_response(name, _tool_result_payload(result))
+                return _document_read_response(name, arguments, _tool_result_payload(result))
             return [
                 TextContent(type="text", text=f"**Error:** {result.get('error', 'Unknown error')}")
             ]
@@ -1175,14 +1176,22 @@ async def _call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
                 if arguments.get(optional_key) is not None:
                     payload[optional_key] = arguments[optional_key]
             result = await call_api("rlm_upload_document", payload)
+            if result.get("success") and (_tool_result_payload(result) or {}).get("indexing"):
+                return _generic_success_response(name, _tool_result_payload(result))
             if result.get("success"):
                 data = result.get("result", {})
-                return [
-                    TextContent(
-                        type="text",
-                        text=f"**Document {data.get('action', 'processed')}:** {data.get('path', '')} ({data.get('size', 0)} bytes)",
-                    )
-                ]
+                project = data.get("project") or {}
+                revision = (data.get("indexing") or {}).get("revision") or data.get("hash")
+                text = (
+                    f"**Document {data.get('action', 'processed')}:** "
+                    f"{data.get('path', '')} ({data.get('size', 0)} bytes)"
+                )
+                text += _project_line(project.get("slug"), project.get("id"))
+                if revision:
+                    text += f"\n- Revision: {revision}"
+                if data.get("project_warning"):
+                    text += f"\n{data['project_warning']}"
+                return [TextContent(type="text", text=text)]
             return [
                 TextContent(type="text", text=f"**Error:** {result.get('error', 'Unknown error')}")
             ]
@@ -1196,7 +1205,9 @@ async def _call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
                 },
             )
             if result.get("success"):
-                data = result.get("result", {})
+                data = _tool_result_payload(result) or {}
+                if data.get("indexing"):
+                    return _generic_success_response(name, data)
                 return [
                     TextContent(
                         type="text",
@@ -1862,14 +1873,13 @@ async def _call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
             ]
 
         elif name == "rlm_index_health":
-            result = await call_api(
-                "rlm_index_health",
-                {
-                    "stale_threshold_days": arguments.get("stale_threshold_days", 30),
-                },
-            )
+            payload = {k: arguments[k] for k in ("path", "expected_revision") if k in arguments}
+            payload["stale_threshold_days"] = arguments.get("stale_threshold_days", 30)
+            result = await call_api("rlm_index_health", payload)
             if result.get("success"):
-                data = result.get("result", {})
+                data = _tool_result_payload(result) or {}
+                if "path" in payload or "expected_revision" in payload or "health" in data:
+                    return _document_read_response(name, arguments, data)
                 lines = [
                     f"**Index Health Score: {data.get('health_score', 0):.0f}/100** ({data.get('health_status', 'unknown').upper()})\n",
                     f"**Coverage:** {data.get('coverage', {}).get('percentage', 0):.1f}% ({data.get('coverage', {}).get('indexed', 0)}/{data.get('coverage', {}).get('total', 0)} docs)",
@@ -2040,6 +2050,10 @@ async def _call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
                 TextContent(type="text", text=f"**Error:** {result.get('error', 'Unknown error')}")
             ]
 
+    except _ProjectRefusal as exc:
+        return [TextContent(
+            type="text", text=f"**Error:** {exc}", meta={"snipara.com/errorCode": exc.code}
+        )]
     except httpx.HTTPStatusError as e:
         return [
             TextContent(
@@ -2074,7 +2088,11 @@ async def _on_call_tool(_ctx: ServerRequestContext, params: CallToolRequestParam
             content=[TextContent(type="text", text=f"Input validation error: {error}")],
             is_error=True,
         )
-    return CallToolResult(content=await call_tool(params.name, arguments))
+    content = await call_tool(params.name, arguments)
+    refused = any(
+        (item.meta or {}).get("snipara.com/errorCode") in _PROJECT_REFUSAL_CODES for item in content
+    )
+    return CallToolResult(content=content, is_error=refused)
 
 
 async def _on_list_resources(

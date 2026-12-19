@@ -1012,13 +1012,21 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
   'description': 'Read an exact line range from indexed project documentation. This is a read-only '
                  'VIEWER operation and changes no project state. Use it after snipara_search or '
                  'snipara_context_query when exact wording matters; use snipara_get_chunk instead '
-                 'when you already have a cited chunk ID. Returns the resolved range and text, or '
-                 'a validation/not-found error.',
+                 'when you already have a cited chunk ID. Returns the resolved range and text when '
+                 'available. After a write, pin expected_revision and retry only the read while '
+                 'read_status is accepted or indexing. Stop on failed.',
   'inputSchema': {'type': 'object',
                   'properties': {'file_path': {'type': 'string',
                                                'description': 'Indexed document path. Also '
                                                               'accepted by the handler as file, '
                                                               'path, or document.'},
+                                 'expected_revision': {'type': 'string',
+                                                       'minLength': 1,
+                                                       'maxLength': 100,
+                                                       'description': 'Require this '
+                                                                      'indexing.revision from the '
+                                                                      'write receipt and an exact '
+                                                                      'file_path.'},
                                  'start_line': {'type': 'integer',
                                                 'default': 1,
                                                 'description': 'Starting line number. Relative to '
@@ -5672,6 +5680,13 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                                           'maxLength': 1024,
                                           'description': 'Inspect only the stored revision and '
                                                          'indexing status of this document path.'},
+                                 'expected_revision': {'type': 'string',
+                                                       'minLength': 1,
+                                                       'maxLength': 100,
+                                                       'description': 'Check read_status for this '
+                                                                      'indexing.revision at the '
+                                                                      'exact path without reading '
+                                                                      'content.'},
                                  'stale_threshold_days': {'type': 'integer',
                                                           'default': 30,
                                                           'minimum': 1,

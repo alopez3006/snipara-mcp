@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.0.7
+
+- Honor explicit project IDs when resolving credentials. Check the bound project in stats and send `expected_project` with each write, including retries.
+- Distinguish tools advertised by the current connection from tools available on demand.
+- Pass the write receipt's revision as `expected_revision` to read or inspect a specific document. A pinned read with an unconfirmed revision returns no text, including on older servers.
+
 ## 5.0.6
 
 - Pass the optional `evidence_id` to `snipara_get_chunk` to retrieve a cited chunk from the expected document revision.

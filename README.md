@@ -30,6 +30,13 @@ through the client's supported environment or secret mechanism, and check a
 source citation after connecting. Installing the connector does not select a
 project, upload documents or install Companion or Sandbox.
 
+Before writing, call `snipara_stats` on the same connection and compare its
+project ID and slug with the intended destination. Send that intended ID as
+`expected_project` on each write, including retries. On a mismatch, stop and
+select the correct connection explicitly. For `snipara_upload_document`, check
+the returned project, path and revision. A stored revision can still be waiting
+for indexing.
+
 ## What Is Snipara?
 
 Snipara is the shared Project Intelligence layer for AI-assisted software work.
