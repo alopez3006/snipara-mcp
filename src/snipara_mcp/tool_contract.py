@@ -4774,6 +4774,10 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                                               'description': 'The chunk ID from '
                                                              'snipara_context_query results (when '
                                                              'return_references=True)'},
+                                 'evidence_id': {'type': 'string',
+                                                 'pattern': '^ctxev1_[0-9a-f]{64}$',
+                                                 'description': 'Require an exact evidence match, '
+                                                                'including for legacy chunk IDs.'},
                                  'correlation_context': {'type': 'object',
                                                          'additionalProperties': False,
                                                          'description': 'Optional '
@@ -5663,7 +5667,12 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                  'and overall health score.\n'
                  'Use this to monitor the health of your documentation index and identify issues.',
   'inputSchema': {'type': 'object',
-                  'properties': {'stale_threshold_days': {'type': 'integer',
+                  'properties': {'path': {'type': 'string',
+                                          'minLength': 1,
+                                          'maxLength': 1024,
+                                          'description': 'Inspect only the stored revision and '
+                                                         'indexing status of this document path.'},
+                                 'stale_threshold_days': {'type': 'integer',
                                                           'default': 30,
                                                           'minimum': 1,
                                                           'maximum': 365,

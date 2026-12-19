@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.0.6
+
+- Pass the optional `evidence_id` to `snipara_get_chunk` to retrieve a cited chunk from the expected document revision.
+- Pass the optional `path` to `snipara_index_health` to inspect indexing progress for one document.
+- Both arguments require a hosted server that supports them. Existing calls can omit them.
+
 ## 5.0.5
 
 - Memory scope descriptions no longer announce a `project` default. When `scope` is omitted, an integrator client key that passes `external_user_id` writes and recalls at `user` scope, and anyone else at `project` scope; integrator client keys cannot use `scope=team`. The hosted server has behaved this way since 2026-12-17.
