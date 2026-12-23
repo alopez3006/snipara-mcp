@@ -3281,9 +3281,30 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                                                                      'integrator client.'},
                                  'category': {'type': 'string',
                                               'description': 'Filter by category'},
+                                 'standing_category': {'type': 'string',
+                                                       'minLength': 1,
+                                                       'maxLength': 128,
+                                                       'description': 'Optional: a category that '
+                                                                      'must always be present, '
+                                                                      "such as the owner's rules. "
+                                                                      'Its live project memories '
+                                                                      'come back in full in '
+                                                                      'standing_rules (revision, '
+                                                                      'complete, total, items), '
+                                                                      'without search or judge, '
+                                                                      'and leave the searched '
+                                                                      'memories. complete=false '
+                                                                      'means some rules are '
+                                                                      'missing; '
+                                                                      'error=standing_rules_unavailable '
+                                                                      'means they could not be '
+                                                                      'read. Neither means there '
+                                                                      'are no rules.'},
                                  'limit': {'type': 'integer',
                                            'default': 5,
-                                           'description': 'Maximum memories to return'},
+                                           'description': 'Maximum memories to return. Fewer can '
+                                                          'come back: the relevance judge keeps '
+                                                          'only what answers the query.'},
                                  'min_relevance': {'type': 'number',
                                                    'default': 0.5,
                                                    'description': 'Minimum relevance score (0-1)'},
@@ -3816,25 +3837,40 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
   'description': 'Record what happened to memories that were served: confirmed (it helped), '
                  'refuted (it was wrong or misleading) or unused; or, with phase_id, one '
                  'idempotent phase outcome (result succeeded_verified with receipt_ref confirms '
-                 'each served memory once; a refutation only for an explicit misled verdict). '
-                 'Recall reranks with a bounded Beta posterior of served-then-confirmed (on by '
-                 'default). Memories refuted repeatedly are returned as retirement candidates; '
-                 'nothing is retired by this call.',
+                 'each served memory once; a refutation only for an explicit misled verdict); or, '
+                 'with decision_ref, one idempotent business decision (a person kept, changed or '
+                 'refused what an agent prepared with these memories: kept is a weak positive, '
+                 'changed and refused record nothing, a misled verdict refutes). Recall reranks '
+                 'with a bounded Beta posterior of served-then-confirmed (on by default). Memories '
+                 'refuted repeatedly are returned as retirement candidates; nothing is retired by '
+                 'this call.',
   'inputSchema': {'type': 'object',
                   'properties': {'memory_ids': {'type': 'array',
                                                 'items': {'type': 'string', 'maxLength': 256},
                                                 'minItems': 1,
                                                 'maxItems': 50,
                                                 'description': 'Memories that were served (20 at '
-                                                               'most without phase_id)'},
+                                                               'most in the single-outcome form)'},
                                  'outcome': {'type': 'string',
                                              'enum': ['confirmed', 'refuted', 'unused'],
-                                             'description': 'Single-outcome form (without '
-                                                            'phase_id).'},
+                                             'description': 'Single-outcome form (without phase_id '
+                                                            'or decision_ref).'},
                                  'count': {'type': 'integer',
                                            'default': 1,
                                            'minimum': 1,
                                            'maximum': 20},
+                                 'decision_ref': {'type': 'string',
+                                                  'pattern': '^[A-Za-z0-9._:-]{1,128}$',
+                                                  'description': 'Decision form: your own opaque '
+                                                                 'id of the decision, never a '
+                                                                 'name, an address or text. Sent '
+                                                                 'twice, it changes nothing.'},
+                                 'decision': {'type': 'string',
+                                              'enum': ['kept', 'changed', 'refused'],
+                                              'description': 'Decision form: what a person '
+                                                             'decided. Send kept only when a '
+                                                             'person accepted the output '
+                                                             'unchanged, not for automatic sends.'},
                                  'phase_id': {'type': 'string',
                                               'maxLength': 128,
                                               'description': 'Phase form: stable id of the phase '
@@ -3857,9 +3893,9 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                                               'additionalProperties': {'type': 'string',
                                                                        'enum': ['helped',
                                                                                 'misled']},
-                                              'description': 'Phase form: optional per-memory '
-                                                             'verdicts; only misled records a '
-                                                             'refutation.'},
+                                              'description': 'Phase and decision forms: optional '
+                                                             'per-memory verdicts; only misled '
+                                                             'records a refutation.'},
                                  'session_id': {'type': 'string', 'maxLength': 128},
                                  'agent_id': {'type': 'string',
                                               'description': 'Agent namespace for scope=agent '
