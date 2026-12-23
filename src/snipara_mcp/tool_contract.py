@@ -2549,7 +2549,9 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                                            'description': 'Memory owner boundary. scope=agent '
                                                           'requires agent_id; scope=user is '
                                                           'personal to the authenticated user or '
-                                                          'integrator external_user_id; scope=team '
+                                                          'integrator external_user_id, and only '
+                                                          'its preferences are read from other '
+                                                          'projects by default; scope=team '
                                                           'requires the current project to belong '
                                                           'to a team. When omitted: user for an '
                                                           'integrator client key that passes '
@@ -2741,11 +2743,13 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                                            'description': 'Memory owner boundary. scope=agent '
                                                           'requires agent_id; scope=user is '
                                                           'personal to the authenticated user or '
-                                                          'integrator external_user_id. When '
-                                                          'omitted: user for an integrator client '
-                                                          'key that passes external_user_id, '
-                                                          'project otherwise. Integrator client '
-                                                          'keys cannot use scope=team.'},
+                                                          'integrator external_user_id, and only '
+                                                          'its preferences are read from other '
+                                                          'projects by default. When omitted: user '
+                                                          'for an integrator client key that '
+                                                          'passes external_user_id, project '
+                                                          'otherwise. Integrator client keys '
+                                                          'cannot use scope=team.'},
                                  'agent_id': {'type': 'string',
                                               'description': 'Required when scope=agent; '
                                                              'identifies the agent-owned memory '
@@ -3269,7 +3273,10 @@ TOOL_DEFINITIONS = [{'name': 'snipara_collaboration_status',
                                            'enum': ['agent', 'project', 'team', 'user'],
                                            'description': 'Owner boundary to search; scope=agent '
                                                           'requires agent_id and scope=user may '
-                                                          'use external_user_id.'},
+                                                          'use external_user_id. Omitted, personal '
+                                                          'memories written from another project '
+                                                          'are left out, except preferences; '
+                                                          'scope=user reads them all.'},
                                  'agent_id': {'type': 'string',
                                               'description': 'Required when scope=agent; limits '
                                                              'recall to one agent namespace'},
